@@ -1,16 +1,47 @@
 from tkinter import *
 from tkinter import messagebox, simpledialog
+from PIL import ImageTk, Image
 import os
 import sys
 
 root = Tk()
 root.title("Student Manager")
-root.geometry("750x450")
-root.config(bg="#234567")
+root.geometry("750x640")
+root.config(bg="#0C515E")
 
 # Find the marks file in the same folder as this python file
 folder = os.path.dirname(os.path.abspath(__file__))
-file_path = os.path.join(folder, "studentMarks.txt")
+file_path = os.path.join(folder, "studentMarks.TXT")
+
+# Background image at the top and window icon (the app still works without them)
+try:
+    bg_picture = Image.open(os.path.join(folder, "student_manager_bg.png"))
+    # Keep only the middle part of the picture where the logo is
+    bg_picture = bg_picture.crop((0, 212, 630, 412)).resize((750, 238))
+    bg_image = ImageTk.PhotoImage(bg_picture)
+    Label(root, image=bg_image).pack(side=TOP)
+    icon_image = ImageTk.PhotoImage(Image.open(os.path.join(folder, "student_icon.png")))
+    root.iconphoto(False, icon_image)
+except OSError:
+    pass
+
+# Button click sound (winsound is built into Windows, other systems use the Tk beep)
+try:
+    import winsound
+except ImportError:
+    winsound = None
+
+
+def play_click(event):
+    # Plays a short sound when any Button is clicked
+    if isinstance(event.widget, Button):
+        if winsound:
+            winsound.Beep(500, 50)
+        else:
+            root.bell()
+
+
+root.bind_all("<ButtonPress-1>", play_click)
 
 students = []
 
@@ -191,10 +222,10 @@ def update_student():
 
 
 # ---- Layout ----
-options_frame = Frame(root, bg="#22263d")
+options_frame = Frame(root, bg="#093C46")
 options_frame.pack(side=LEFT, fill=Y)
 
-Label(options_frame, text="MENU", font=('Roboto', 14), bg="#22263d", fg="white").pack(pady=10)
+Label(options_frame, text="MENU", font=('Roboto', 14), bg="#093C46", fg="white").pack(pady=10)
 
 menu_items = [("1. View all students", view_all),
               ("2. View one student", view_one),
@@ -207,12 +238,12 @@ menu_items = [("1. View all students", view_all),
 
 for text, command in menu_items:
     Button(options_frame, text=text, width=22, font=('Roboto', 10), fg="white",
-           bg="#22263d", bd=0, command=command).pack(pady=3)
+           bg="#093C46", bd=0, command=command).pack(pady=3)
 
-Button(options_frame, text="Quit", width=22, font=('Roboto', 10), fg="yellow",
-       bg="#22263d", bd=0, command=root.destroy).pack(pady=15)
+Button(options_frame, text="Quit", width=22, font=('Roboto', 10), fg="#85CB5F",
+       bg="#093C46", bd=0, command=root.destroy).pack(pady=15)
 
-output = Text(root, font=('Courier', 10), width=70)
+output = Text(root, font=('Courier', 10), width=70, bg="#F3F7F6", fg="#0C515E")
 output.pack(side=LEFT, fill=BOTH, expand=YES, padx=5, pady=5)
 
 try:
